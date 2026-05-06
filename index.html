@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Environmental Compliance Inspection Checklist</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a4731" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark: #1a4731;
+      --green-mid: #2d6a4f;
+      --green-light: #52b788;
+      --green-pale: #d8f3dc;
+      --amber: #e9c46a;
+      --red: #c1121f;
+      --slate: #2b3a4a;
+      --slate-light: #5c6f7e;
+      --off-white: #f8f7f4;
+      --border: #cdd5d9;
+      --font-heading: 'Source Serif 4', Georgia, serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: #eef1ed;
+      color: var(--slate);
+      min-height: 100vh;
+    }
+
+    /* ---- SCREEN UI ---- */
+    .app-shell { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+
+    .app-header {
+      background: var(--green-dark);
+      color: white;
+      padding: 20px 28px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(26,71,49,0.3);
+    }
+    .app-header .logo {
+      width: 48px; height: 48px;
+      background: var(--green-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .app-header h1 { font-family: var(--font-heading); font-size: 18px; font-weight: 700; line-height: 1.3; }
+    .app-header p { font-size: 12px; opacity: 0.7; margin-top: 2px; font-family: var(--font-mono); }
+
+    .offline-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    /* Card panels */
+    .card {
+      background: white;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .card-header {
+      background: var(--green-dark);
+      color: white;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header .icon { font-size: 16px; }
+    .card-body { padding: 20px; }
+
+    /* Meta fields */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 580px) { .meta-grid { grid-template-columns: 1fr; } }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-light);
+      font-family: var(--font-mono);
+    }
+    .field-input {
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--slate);
+      background: var(--off-white);
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field-input:focus { outline: none; border-color: var(--green-mid); background: white; }
+
+    /* Legend strip */
+    .legend-strip {
+      display: flex; gap: 20px; padding: 12px 20px;
+      background: #f0f7f3;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      flex-wrap: wrap;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .leg-dot {
+      width: 22px; height: 22px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 11px; color: white;
+    }
+    .leg-dot.c  { background: #2d9e5f; }
+    .leg-dot.nc { background: #c1121f; }
+    .leg-dot.na { background: #8a9bb0; }
+
+    /* Section header row */
+    .section-header-row {
+      background: var(--green-pale);
+      padding: 10px 20px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--green-dark);
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.03em;
+    }
+    .section-header-row:first-of-type { border-top: none; }
+
+    /* Table header */
+    .table-col-header {
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr;
+      padding: 8px 20px;
+      background: #f5f6f7;
+      border-top: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--slate-light);
+      font-family: var(--font-mono);
+    }
+
+    /* Checklist item row */
+    .check-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 1fr;
+      align-items: center;
+      padding: 10px 20px;
+      border-top: 1px solid #eef0f2;
+      gap: 12px;
+      transition: background 0.15s;
+    }
+    .check-row:hover { background: #fafbfc; }
+    .check-row .criteria { font-size: 13.5px; line-height: 1.5; }
+
+    /* Status selector */
+    .status-selector { display: flex; gap: 5px; }
+    .status-btn {
+      width: 28px; height: 28px;
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 11px; font-weight: 700;
+      background: white;
+      color: #aaa;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .status-btn:hover { border-color: #999; color: #555; }
+    .status-btn.active-c  { background: #2d9e5f; border-color: #2d9e5f; color: white; }
+    .status-btn.active-nc { background: var(--red); border-color: var(--red); color: white; }
+    .status-btn.active-na { background: #8a9bb0; border-color: #8a9bb0; color: white; }
+
+    /* Remarks input */
+    .remarks-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      font-family: var(--font-body);
+      color: var(--slate);
+      background: var(--off-white);
+      resize: none;
+      height: 36px;
+      transition: border-color 0.2s, height 0.15s;
+    }
+    .remarks-input:focus {
+      outline: none; border-color: var(--green-mid);
+      background: white; height: 60px;
+    }
+
+    /* Signatures */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 640px) { .sig-grid { grid-template-columns: 1fr; } }
+
+    .sig-box {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--off-white);
+    }
+    .sig-role {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--slate-light);
+      margin-bottom: 8px; font-family: var(--font-mono);
+    }
+    .sig-name-input {
+      width: 100%;
+      border: none;
+      border-bottom: 2px solid var(--border);
+      padding: 4px 0;
+      font-size: 13.5px;
+      font-family: var(--font-body);
+      background: transparent;
+      color: var(--slate);
+      margin-bottom: 8px;
+    }
+    .sig-name-input:focus { outline: none; border-color: var(--green-mid); }
+    .sig-date-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      background: white;
+      color: var(--slate);
+    }
+    .sig-date-input:focus { outline: none; border-color: var(--green-mid); }
+    .sig-hint { font-size: 10px; color: #aaa; margin-top: 4px; font-family: var(--font-mono); }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      background: #e8ecee; border-radius: 6px; height: 8px;
+      margin: 16px 20px 4px;
+    }
+    .progress-bar-fill {
+      height: 8px; border-radius: 6px;
+      background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-size: 11px; color: var(--slate-light);
+      padding: 0 20px 14px;
+      font-family: var(--font-mono);
+      display: flex; justify-content: space-between;
+    }
+
+    /* Action bar */
+    .action-bar {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      padding: 20px;
+      background: #f5f7f5;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 10px 22px;
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      display: flex; align-items: center; gap: 7px;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--green-dark);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--green-mid); }
+    .btn-secondary {
+      background: white;
+      color: var(--slate);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--slate-light); background: #f9f9f9; }
+    .btn-danger {
+      background: white;
+      color: var(--red);
+      border: 1.5px solid #f0c0c0;
+      margin-left: auto;
+    }
+    .btn-danger:hover { background: #fff0f0; }
+
+    /* Saved records */
+    .record-item {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .record-item:hover { background: #f5faf6; }
+    .record-id { font-family: var(--font-mono); font-size: 13px; color: var(--green-mid); font-weight: 600; }
+    .record-meta { font-size: 12px; color: var(--slate-light); }
+    .record-actions { margin-left: auto; display: flex; gap: 8px; }
+    .record-btn {
+      padding: 5px 12px; border-radius: 5px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid;
+      font-family: var(--font-body);
+    }
+    .record-btn-load { color: var(--green-dark); border-color: var(--green-mid); background: #f0f9f3; }
+    .record-btn-del  { color: var(--red); border-color: #f0c0c0; background: #fff8f8; }
+
+    .empty-state {
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--slate-light);
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--green-dark); color: white;
+      padding: 12px 24px; border-radius: 30px;
+      font-size: 14px; font-weight: 500;
+      transition: transform 0.3s ease;
+      z-index: 9999; pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===================== */
+    /* PRINT STYLES          */
+    /* ===================== */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 15mm 14mm 15mm;
+      }
+
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+      body { background: white; font-family: Arial, sans-serif; font-size: 9pt; color: #000; }
+
+      .app-shell { max-width: 100%; padding: 0; }
+      .app-header, .action-bar, .app-header .offline-badge,
+      .records-section, #toast, .progress-bar-wrap, .progress-label { display: none !important; }
+
+      /* Print header */
+      .print-header {
+        display: block !important;
+        text-align: center;
+        border: 2px solid #1a4731;
+        padding: 8px 10px 6px;
+        margin-bottom: 8px;
+      }
+      .print-title {
+        font-size: 13pt; font-weight: bold; letter-spacing: 0.05em;
+        color: #1a4731; text-transform: uppercase; margin-bottom: 2px;
+      }
+      .print-doc-id {
+        font-family: 'Courier New', monospace; font-size: 8pt; color: #555;
+      }
+
+      .card {
+        border: none; box-shadow: none;
+        border-radius: 0; margin-bottom: 6px;
+      }
+      .card-header { display: none; }
+      .card-body { padding: 0; }
+
+      /* Meta info */
+      .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin-bottom: 6px; }
+      .field-group { border-bottom: 1px solid #aaa; padding-bottom: 2px; }
+      .field-label { font-size: 7pt; font-weight: bold; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+      .field-input {
+        border: none; background: transparent; font-size: 10pt;
+        padding: 1px 0; border-radius: 0; width: 100%;
+      }
+
+      /* Legend */
+      .legend-strip {
+        border: 1px solid #ccc;
+        padding: 4px 8px; margin-bottom: 6px;
+        background: #f5f5f5 !important;
+        font-size: 8pt;
+      }
+      .leg-dot { width: 16px; height: 16px; font-size: 8pt; border-radius: 3px; }
+
+      /* Section header */
+      .section-header-row {
+        background: #1a4731 !important;
+        color: white !important;
+        padding: 4px 8px;
+        font-size: 9pt; font-weight: bold;
+        border-top: none;
+      }
+
+      /* Table col header */
+      .table-col-header {
+        display: grid; grid-template-columns: 1fr 55px 1fr;
+        padding: 3px 8px;
+        background: #e8f5e9 !important;
+        border-top: 1px solid #ccc;
+        border-bottom: 1px solid #aaa;
+        font-size: 7pt; font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      /* Check rows */
+      .check-row {
+        display: grid; grid-template-columns: 1fr 55px 1fr;
+        padding: 3px 8px;
+        border-top: 1px solid #ddd; gap: 6px;
+        page-break-inside: avoid;
+      }
+      .check-row:hover { background: white; }
+      .criteria { font-size: 9pt; line-height: 1.3; }
+
+      /* Status display for print */
+      .status-selector { display: none !important; }
+      .status-print { display: block !important; font-size: 9pt; font-weight: 700; }
+      .status-print.c  { color: #1a7a3c; }
+      .status-print.nc { color: #c1121f; }
+      .status-print.na { color: #555; }
+      .status-print.blank { color: #ccc; }
+
+      .remarks-input {
+        border: none; border-bottom: 1px solid #ccc;
+        border-radius: 0; background: transparent;
+        font-size: 8pt; height: auto; resize: none;
+        padding: 1px 0;
+      }
+
+      /* Signatures */
+      .sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
+      .sig-box {
+        border: 1px solid #aaa; border-radius: 0;
+        padding: 6px 8px; background: white;
+      }
+      .sig-role { font-size: 7pt; text-transform: uppercase; font-weight: bold; margin-bottom: 14px; }
+      .sig-name-input {
+        border: none; border-bottom: 1px solid #aaa;
+        font-size: 9pt; width: 100%; background: transparent;
+        margin-bottom: 4px; padding: 2px 0;
+      }
+      .sig-date-input {
+        border: none; border-bottom: 1px solid #aaa;
+        font-size: 8pt; border-radius: 0; background: transparent;
+        padding: 1px 0; width: 100%;
+      }
+      .sig-hint { display: none; }
+      .print-footer {
+        display: block !important;
+        text-align: right;
+        font-size: 7pt; color: #777;
+        margin-top: 8px;
+        font-family: 'Courier New', monospace;
+        border-top: 1px solid #ccc; padding-top: 4px;
+      }
+    }
+
+    /* Hide print-only elements on screen */
+    .print-header, .print-footer { display: none; }
+    .status-print { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- PRINT-ONLY HEADER -->
+<div class="print-header">
+  <div class="print-title">Environmental Compliance Inspection Checklist</div>
+  <div class="print-doc-id" id="print-doc-id">SG-EN-FRM-003 v2.0</div>
+</div>
+
+<div class="app-shell">
+
+  <!-- APP HEADER -->
+  <div class="app-header">
+    <div class="logo">🌿</div>
+    <div>
+      <h1>Environmental Compliance<br>Inspection Checklist</h1>
+      <p>SG-EN-FRM-003 v2.0 &nbsp;|&nbsp; Works Offline</p>
+    </div>
+    <div class="offline-badge" id="network-badge">● Online</div>
+  </div>
+
+  <!-- META INFO -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> Inspection Details</div>
+    <div class="card-body">
+      <div class="meta-grid">
+        <div class="field-group">
+          <label class="field-label">Inspection ID</label>
+          <input class="field-input" id="doc-id" type="text" placeholder="ENV-INS-YYYYMM-###" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input class="field-input" id="meta-date" type="date" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Facility</label>
+          <input class="field-input" id="meta-facility" type="text" placeholder="Facility name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Time</label>
+          <input class="field-input" id="meta-time" type="time" />
+        </div>
+        <div class="field-group" style="grid-column:1/-1">
+          <label class="field-label">Area</label>
+          <input class="field-input" id="meta-area" type="text" placeholder="Area / Location" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="card" id="checklist-card">
+    <div class="card-header"><span class="icon">✅</span> Inspection Items</div>
+
+    <div class="legend-strip">
+      <span class="legend-item"><span class="leg-dot c">C</span> Compliant</span>
+      <span class="legend-item"><span class="leg-dot nc">NC</span> Non-Compliant</span>
+      <span class="legend-item"><span class="leg-dot na">N/A</span> Not Applicable</span>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progress-text">0 of 0 answered</span>
+      <span id="nc-count" style="color:#c1121f;font-weight:600;"></span>
+    </div>
+
+    <div class="table-col-header">
+      <span>Criteria</span>
+      <span>Status</span>
+      <span>Remarks</span>
+    </div>
+
+    <div id="checklist-rows"></div>
+
+    <!-- SIGNATURES -->
+    <div class="card-header" style="margin-top:0; border-top:2px solid #eee;"><span class="icon">✍️</span> Sign-off</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box">
+          <div class="sig-role">OIC / Representative</div>
+          <input class="sig-name-input" id="sig-oic-name" type="text" placeholder="Printed Name" />
+          <div class="sig-hint">Signature over Printed Name / Date and Time</div>
+          <input class="sig-date-input" id="sig-oic-date" type="datetime-local" />
+        </div>
+        <div class="sig-box">
+          <div class="sig-role">Inspector</div>
+          <input class="sig-name-input" id="sig-insp-name" type="text" placeholder="Printed Name" />
+          <div class="sig-hint">Signature over Printed Name / Date and Time</div>
+          <input class="sig-date-input" id="sig-insp-date" type="datetime-local" />
+        </div>
+        <div class="sig-box">
+          <div class="sig-role">Reviewed and Noted by</div>
+          <input class="sig-name-input" id="sig-rev-name" type="text" placeholder="Printed Name" />
+          <div class="sig-hint">Signature over Printed Name / Date and Time</div>
+          <input class="sig-date-input" id="sig-rev-date" type="datetime-local" />
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-primary" onclick="saveRecord()">💾 Save Record</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print Form</button>
+      <button class="btn btn-secondary" onclick="newForm()">＋ New Form</button>
+      <button class="btn btn-danger" onclick="clearForm()">🗑 Clear</button>
+    </div>
+  </div>
+
+  <!-- SAVED RECORDS -->
+  <div class="card records-section">
+    <div class="card-header"><span class="icon">🗂</span> Saved Records</div>
+    <div id="records-list"></div>
+  </div>
+
+</div>
+
+<!-- PRINT FOOTER -->
+<div class="print-footer" id="print-footer">SG-EN-FRM-003 v2.0 &nbsp;|&nbsp; Printed: <span id="print-date"></span></div>
+
+<script>
+// =====================
+// FORM DATA
+// =====================
+const SECTIONS = [
+  {
+    title: "Waste Management",
+    items: [
+      "Is the work area clean and free of litter?",
+      "Are waste bins readily available and used correctly?",
+      "Are all waste containers properly labeled?",
+      "Are waste storage areas maintained in a clean and organized condition?"
+    ]
+  },
+  {
+    title: "Hazardous Waste / Oil Waste",
+    items: [
+      "Are hazardous waste containers clearly and properly labeled?",
+      "Are all containers securely sealed and free from leaks?",
+      "Is hazardous waste stored only in designated areas?",
+      "Is spill containment available where required?",
+      "Is secondary containment in place for hazardous waste?"
+    ]
+  },
+  {
+    title: "Chemical Storage and Handling",
+    items: [
+      "Are chemicals properly labeled?",
+      "Are containers securely sealed and free from leaks?",
+      "Are chemicals stored in a safe and appropriate manner?",
+      "Are Safety Data Sheets (SDS) readily available where applicable?",
+      "Is secondary containment provided for chemical containers?"
+    ]
+  },
+  {
+    title: "Air Emission / Dust Control",
+    items: [
+      "Is excessive dust minimized or absent during operations?",
+      "Are dust or emission sources effectively controlled?",
+      "Is emission-generating equipment operating without visible abnormal emissions (e.g., excessive smoke, fumes, or odor)?"
+    ]
+  },
+  {
+    title: "Water and Drainage",
+    items: [
+      "Are drains free of oil, grease, and other contaminants?",
+      "Is wastewater overflow effectively prevented?",
+      "Are drainage canals clear and free from blockage?",
+      "Is the drainage system free from unusual odors?"
+    ]
+  },
+  {
+    title: "Resource Conservation",
+    items: [
+      "Are lights and electrical equipment turned off when not in use?",
+      "Is the faucet free from any visible leaks or drips?",
+      "Is equipment operated only when necessary (i.e., not running unnecessarily)?",
+      "Are A/C units set between 24°C to 26°C or energy-saving mode when temporarily unattended?",
+      "Is the policy regarding single-use plastic reduction being observed?"
+    ]
+  },
+  {
+    title: "Environmental Emergency Preparedness",
+    items: [
+      "Are spill kits readily available in all designated/required areas?",
+      "Are updated emergency contact numbers clearly posted and visible?",
+      "Are emergency exits and access routes kept clear and unobstructed at all times?"
+    ]
+  }
+];
+
+// Build checklist state
+let checklistState = [];
+let rowIndex = 0;
+
+function buildChecklist() {
+  const container = document.getElementById('checklist-rows');
+  container.innerHTML = '';
+  checklistState = [];
+  rowIndex = 0;
+
+  SECTIONS.forEach(section => {
+    // Section header
+    const secEl = document.createElement('div');
+    secEl.className = 'section-header-row';
+    secEl.textContent = section.title;
+    container.appendChild(secEl);
+
+    section.items.forEach(item => {
+      const idx = rowIndex++;
+      checklistState.push({ criteria: item, status: '', remarks: '' });
+
+      const row = document.createElement('div');
+      row.className = 'check-row';
+      row.innerHTML = `
+        <div class="criteria">${item}</div>
+        <div>
+          <div class="status-selector" id="sel-${idx}">
+            <button class="status-btn" data-status="C" data-idx="${idx}" onclick="setStatus(${idx},'C')">C</button>
+            <button class="status-btn" data-status="NC" data-idx="${idx}" onclick="setStatus(${idx},'NC')">NC</button>
+            <button class="status-btn" data-status="N/A" data-idx="${idx}" onclick="setStatus(${idx},'N/A')">N/A</button>
+          </div>
+          <div class="status-print blank" id="print-status-${idx}">—</div>
+        </div>
+        <textarea class="remarks-input" id="rem-${idx}" placeholder="Remarks…" onchange="setRemarks(${idx}, this.value)">${''}</textarea>
+      `;
+      container.appendChild(row);
+    });
+  });
+
+  updateProgress();
+}
+
+function setStatus(idx, val) {
+  checklistState[idx].status = checklistState[idx].status === val ? '' : val;
+  renderStatus(idx);
+  updateProgress();
+}
+
+function setRemarks(idx, val) {
+  checklistState[idx].remarks = val;
+}
+
+function renderStatus(idx) {
+  const st = checklistState[idx].status;
+  const sel = document.getElementById(`sel-${idx}`);
+  const printEl = document.getElementById(`print-status-${idx}`);
+  sel.querySelectorAll('.status-btn').forEach(b => {
+    b.className = 'status-btn';
+    if (b.dataset.status === st) {
+      b.className = `status-btn active-${st.toLowerCase().replace('/','').replace(' ','')}`;
+      if (st === 'N/A') b.className = 'status-btn active-na';
+    }
+  });
+  if (!st) {
+    printEl.className = 'status-print blank'; printEl.textContent = '—';
+  } else {
+    const cls = st === 'C' ? 'c' : st === 'NC' ? 'nc' : 'na';
+    printEl.className = `status-print ${cls}`;
+    printEl.textContent = st;
+  }
+}
+
+function updateProgress() {
+  const total = checklistState.length;
+  const answered = checklistState.filter(r => r.status !== '').length;
+  const nc = checklistState.filter(r => r.status === 'NC').length;
+  document.getElementById('progress-fill').style.width = total ? `${(answered/total)*100}%` : '0%';
+  document.getElementById('progress-text').textContent = `${answered} of ${total} answered`;
+  document.getElementById('nc-count').textContent = nc > 0 ? `⚠ ${nc} Non-Compliant` : '';
+}
+
+// =====================
+// SAVE / LOAD
+// =====================
+function getFormData() {
+  return {
+    docId:    document.getElementById('doc-id').value,
+    date:     document.getElementById('meta-date').value,
+    facility: document.getElementById('meta-facility').value,
+    time:     document.getElementById('meta-time').value,
+    area:     document.getElementById('meta-area').value,
+    checklist: checklistState.map(r => ({ status: r.status, remarks: r.remarks })),
+    sigOicName:  document.getElementById('sig-oic-name').value,
+    sigOicDate:  document.getElementById('sig-oic-date').value,
+    sigInspName: document.getElementById('sig-insp-name').value,
+    sigInspDate: document.getElementById('sig-insp-date').value,
+    sigRevName:  document.getElementById('sig-rev-name').value,
+    sigRevDate:  document.getElementById('sig-rev-date').value,
+    savedAt: new Date().toISOString()
+  };
+}
+
+function loadFormData(data) {
+  document.getElementById('doc-id').value        = data.docId || '';
+  document.getElementById('meta-date').value     = data.date || '';
+  document.getElementById('meta-facility').value = data.facility || '';
+  document.getElementById('meta-time').value     = data.time || '';
+  document.getElementById('meta-area').value     = data.area || '';
+  document.getElementById('sig-oic-name').value  = data.sigOicName || '';
+  document.getElementById('sig-oic-date').value  = data.sigOicDate || '';
+  document.getElementById('sig-insp-name').value = data.sigInspName || '';
+  document.getElementById('sig-insp-date').value = data.sigInspDate || '';
+  document.getElementById('sig-rev-name').value  = data.sigRevName || '';
+  document.getElementById('sig-rev-date').value  = data.sigRevDate || '';
+
+  if (data.checklist) {
+    data.checklist.forEach((item, idx) => {
+      if (checklistState[idx]) {
+        checklistState[idx].status = item.status || '';
+        checklistState[idx].remarks = item.remarks || '';
+        renderStatus(idx);
+        const remEl = document.getElementById(`rem-${idx}`);
+        if (remEl) remEl.value = item.remarks || '';
+      }
+    });
+  }
+  updateProgress();
+}
+
+function saveRecord() {
+  const data = getFormData();
+  const key = data.docId || `RECORD-${Date.now()}`;
+  const records = getRecords();
+  records[key] = data;
+  localStorage.setItem('eco-checklist-records', JSON.stringify(records));
+  renderRecords();
+  showToast('✅ Record saved: ' + key);
+}
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem('eco-checklist-records') || '{}'); }
+  catch(e) { return {}; }
+}
+
+function renderRecords() {
+  const records = getRecords();
+  const keys = Object.keys(records).reverse();
+  const list = document.getElementById('records-list');
+  if (!keys.length) {
+    list.innerHTML = '<div class="empty-state">No saved records yet. Fill out the form and click Save.</div>';
+    return;
+  }
+  list.innerHTML = keys.map(k => {
+    const r = records[k];
+    const ncCount = (r.checklist || []).filter(i => i.status === 'NC').length;
+    const badge = ncCount ? `<span style="color:#c1121f;font-weight:700;font-size:11px;"> ⚠ ${ncCount} NC</span>` : '';
+    return `<div class="record-item">
+      <div>
+        <div class="record-id">${k}</div>
+        <div class="record-meta">${r.facility || 'No facility'} &nbsp;|&nbsp; ${r.date || 'No date'} &nbsp;|&nbsp; ${r.area || 'No area'}${badge}</div>
+      </div>
+      <div class="record-actions">
+        <button class="record-btn record-btn-load" onclick="loadRecord('${k}')">Load</button>
+        <button class="record-btn record-btn-del" onclick="deleteRecord('${k}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadRecord(key) {
+  const records = getRecords();
+  if (records[key]) {
+    buildChecklist();
+    loadFormData(records[key]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('📂 Loaded: ' + key);
+  }
+}
+
+function deleteRecord(key) {
+  if (!confirm(`Delete record "${key}"?`)) return;
+  const records = getRecords();
+  delete records[key];
+  localStorage.setItem('eco-checklist-records', JSON.stringify(records));
+  renderRecords();
+  showToast('🗑 Deleted: ' + key);
+}
+
+function newForm() {
+  if (!confirm('Start a new form? Unsaved data will be lost.')) return;
+  buildChecklist();
+  ['doc-id','meta-date','meta-facility','meta-time','meta-area',
+   'sig-oic-name','sig-oic-date','sig-insp-name','sig-insp-date',
+   'sig-rev-name','sig-rev-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  // Auto-fill date/time
+  const now = new Date();
+  document.getElementById('meta-date').value = now.toISOString().slice(0,10);
+  document.getElementById('meta-time').value = now.toTimeString().slice(0,5);
+  showToast('📝 New form started');
+}
+
+function clearForm() {
+  if (!confirm('Clear all entries in this form?')) return;
+  buildChecklist();
+  showToast('🗑 Form cleared');
+}
+
+// =====================
+// PRINT HELPER
+// =====================
+window.onbeforeprint = function() {
+  document.getElementById('print-date').textContent = new Date().toLocaleString();
+  const docId = document.getElementById('doc-id').value;
+  document.getElementById('print-doc-id').textContent =
+    'SG-EN-FRM-003 v2.0' + (docId ? '  |  ' + docId : '');
+};
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =====================
+// NETWORK STATUS
+// =====================
+function updateNetworkBadge() {
+  const badge = document.getElementById('network-badge');
+  badge.textContent = navigator.onLine ? '● Online' : '◌ Offline';
+  badge.style.background = navigator.onLine
+    ? 'rgba(255,255,255,0.15)' : 'rgba(201,174,43,0.25)';
+}
+window.addEventListener('online', updateNetworkBadge);
+window.addEventListener('offline', updateNetworkBadge);
+
+// =====================
+// SERVICE WORKER
+// =====================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// =====================
+// INIT
+// =====================
+buildChecklist();
+renderRecords();
+updateNetworkBadge();
+
+// Auto-fill today's date & time
+const now = new Date();
+document.getElementById('meta-date').value = now.toISOString().slice(0,10);
+document.getElementById('meta-time').value = now.toTimeString().slice(0,5);
+</script>
+</body>
+</html>
